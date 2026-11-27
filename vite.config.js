@@ -1,17 +1,21 @@
+import { defineConfig } from "vite";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
-import { defineConfig } from 'vite';
+const projectRoot = dirname(fileURLToPath(import.meta.url));
+const publicRoot = resolve(projectRoot, "src/public");
 
 export default defineConfig({
-  root: 'src/public',
-  base: '/goit-js-hw-09/',
+  root: publicRoot,
+  base: "/goit-js-hw-09/",
   build: {
-    outDir: '../../dist',
+    outDir: resolve(projectRoot, "dist"),
     emptyOutDir: true,
     rollupOptions: {
       input: {
-        main: 'src/public/index.html',
-        gallery: 'src/public/01-gallery.html',
-        form: 'src/public/02-form.html',
+        main: resolve(publicRoot, "index.html"),
+        gallery: resolve(publicRoot, "01-gallery.html"),
+        form: resolve(publicRoot, "02-form.html"),
       },
     },
   },
