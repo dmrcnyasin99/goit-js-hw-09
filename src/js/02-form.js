@@ -1,42 +1,56 @@
-
-const form = document.querySelector('.feedback-form');
-
-const STORAGE_KEY = 'feedback-form-state';
+const form = document.querySelector(".feedback-form");
+const STORAGE_KEY = "feedback-form-state";
 
 const formData = {
-  email: '',
-  message: '',
+  email: "",
+  message: "",
 };
 
-// Sayfa açıldığında kayıtlı verileri yükle
-const savedData = localStorage.getItem(STORAGE_KEY);
+function loadFormState() {
+  const savedState = localStorage.getItem(STORAGE_KEY);
 
-if (savedData) {
-  const parsedData = JSON.parse(savedData);
+  if (!savedState) {
+    return;
+  }
 
-  formData.email = parsedData.email || '';
-  formData.message = parsedData.message || '';
+  try {
+    const parsedState = JSON.parse(savedState);
 
-  form.elements.email.value = formData.email;
-  form.elements.message.value = formData.message;
+    formData.email = parsedState.email ?? "";
+    formData.message = parsedState.message ?? "";
+
+    form.elements.email.value = formData.email;
+    form.elements.message.value = formData.message;
+  } catch {
+    localStorage.removeItem(STORAGE_KEY);
+  }
 }
 
-// Kullanıcı yazdıkça verileri kaydet
-form.addEventListener('input', event => {
-  formData[event.target.name] = event.target.value.trim();
-
+function saveFormState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(formData));
+}
+
+loadFormState();
+
+form.addEventListener("input", event => {
+  const { name, value } = event.target;
+
+  if (name !== "email" && name !== "message") {
+    return;
+  }
+
+  formData[name] = value.trim();
+  saveFormState();
 });
 
-// Form gönderimi
-form.addEventListener('submit', event => {
+form.addEventListener("submit", event => {
   event.preventDefault();
 
   formData.email = form.elements.email.value.trim();
   formData.message = form.elements.message.value.trim();
 
   if (!formData.email || !formData.message) {
-    alert('Please fill in all fields!');
+    alert("Lütfen e-posta ve mesaj alanlarını doldurun.");
     return;
   }
 
@@ -48,6 +62,6 @@ form.addEventListener('submit', event => {
   localStorage.removeItem(STORAGE_KEY);
   form.reset();
 
-  formData.email = '';
-  formData.message = '';
+  formData.email = "";
+  formData.message = "";
 });
